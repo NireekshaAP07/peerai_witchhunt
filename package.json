@@ -1,0 +1,26 @@
+{
+  "name": "peerai_witchhunt",
+  "version": "1.0.0",
+  "description": "PeerMatch AI is a full-stack platform designed to revolutionize classroom collaboration using Artificial Intelligence. It matches students based on their strengths and weaknesses to foster effective peer-to-peer learning.",
+  "main": "index.js",
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "install-all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "devDependencies": {
+    "axios": "^1.16.0",
+    "framer-motion": "^12.38.0",
+    "lucide-react": "^1.14.0",
+    "react-router-dom": "^7.14.2",
+    "recharts": "^3.8.1"
+  }
+}

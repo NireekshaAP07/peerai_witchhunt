@@ -1,0 +1,107 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  password      String
+  role          Role     @default(STUDENT)
+  name          String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  studentProfile StudentProfile?
+  teacherProfile TeacherProfile?
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+}
+
+model StudentProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id])
+  skills          Json?    // Array of skills with proficiency
+  weaknesses      Json?    // Array of concepts to improve
+  learningStyle   String?
+  engagementScore Float    @default(0.0)
+  points          Int      @default(0)
+  badges          Json?    // Array of badge objects
+  
+  quizResponses   QuizResponse[]
+  mentorMatches   PeerMatch[]    @relation("MentorRelation")
+  menteeMatches   PeerMatch[]    @relation("MenteeRelation")
+  groupMemberships GroupMember[]
+}
+
+model TeacherProfile {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
+}
+
+model Quiz {
+  id          String   @id @default(uuid())
+  title       String
+  subject     String
+  questions   Json     // Array of questions with options and correct answers
+  createdAt   DateTime @default(now())
+  responses   QuizResponse[]
+}
+
+model QuizResponse {
+  id              String         @id @default(uuid())
+  studentId       String
+  student         StudentProfile @relation(fields: [studentId], references: [id])
+  quizId          String
+  quiz            Quiz           @relation(fields: [quizId], references: [id])
+  score           Float
+  answers         Json           // Student's chosen answers
+  conceptAnalysis Json?          // AI generated analysis of concepts
+  createdAt       DateTime       @default(now())
+}
+
+model PeerMatch {
+  id        String         @id @default(uuid())
+  mentorId  String
+  mentor    StudentProfile @relation("MentorRelation", fields: [mentorId], references: [id])
+  menteeId  String
+  mentee    StudentProfile @relation("MenteeRelation", fields: [menteeId], references: [id])
+  subject   String
+  status    MatchStatus    @default(PENDING)
+  createdAt DateTime       @default(now())
+}
+
+enum MatchStatus {
+  PENDING
+  ACCEPTED
+  COMPLETED
+}
+
+model Group {
+  id        String         @id @default(uuid())
+  name      String
+  subject   String
+  members   GroupMember[]
+  createdAt DateTime       @default(now())
+}
+
+model GroupMember {
+  id        String         @id @default(uuid())
+  groupId   String
+  group     Group          @relation(fields: [groupId], references: [id])
+  studentId String
+  student   StudentProfile @relation(fields: [studentId], references: [id])
+  role      String?        // e.g., "Leader", "Collaborator"
+}
